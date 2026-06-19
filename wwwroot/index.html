@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Média Dinâmica</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
+        .container { max-width: 450px; margin: 40px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        .input-group { display: flex; margin-bottom: 15px; gap: 10px; }
+        input[type="number"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-calc { background-color: #007bff; color: white; width: 100%; margin-top: 10px; }
+        .btn-clear { background-color: #6c757d; color: white; width: 100%; margin-top: 5px; }
+        .lista-notas { margin: 15px 0; padding-left: 20px; color: #555; }
+        .resultado { margin-top: 25px; padding: 15px; border-top: 2px solid #eee; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Média Dinâmica</h2>
+    
+    <div class="input-group">
+        <input type="number" id="notaInput" step="0.1" min="0" max="10" placeholder="Digite uma nota (0 a 10)">
+        <button class="btn-add" onclick="adicionarNota()">Adicionar</button>
+    </div>
+
+    <div>
+        <strong>Notas adicionadas:</strong>
+        <ul id="listaNotasDisplay" class="lista-notas"></ul>
+    </div>
+
+    <button class="btn-calc" onclick="enviarParaCalcular()">Calcular Média Final</button>
+    <button class="btn-clear" onclick="limparTudo()">Limpar</button>
+
+    <div id="resultadoBox" class="resultado">
+        <h3>Média Final: <span id="resMedia" style="color: #007bff;">0.0</span></h3>
+        <h3>Status: <span id="resStatus" style="font-weight: bold;">-</span></h3>
+    </div>
+</div>
+
+<script>
+    let notasArray = [];
+
+    function adicionarNota() {
+        const input = document.getElementById('notaInput');
+        const valor = parseFloat(input.value);
+
+        if (isNaN(valor) || valor < 0 || valor > 10) {
+            alert('Por favor, digite uma nota válida entre 0 e 10.');
+            return;
+        }
+
+        notasArray.push(valor);
+        
+        // Atualiza a lista na tela
+        const lista = document.getElementById('listaNotasDisplay');
+        const li = document.createElement('li');
+        li.textContent = `Nota ${notasArray.length}: ${valor.toFixed(1)}`;
+        lista.appendChild(li);
+
+        input.value = '';
+        input.focus();
+    }
+
+    async function enviarParaCalcular() {
+        if (notasArray.length === 0) {
+            alert('Adicione pelo menos uma nota antes de calcular!');
+            return;
+        }
+
+        // Faz a chamada para o nosso back-end em C# passando o array de notas
+        try {
+            const resposta = await fetch('http://localhost:5000/api/calcular', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(notasArray)
+            });
+
+            if (resposta.ok) {
+                const dados = await resposta.json();
+                
+                // Exibe os dados retornados pelo C#
+                document.getElementById('resMedia').textContent = dados.mediaFinal;
+                
+                const statusSpan = document.getElementById('resStatus');
+                statusSpan.textContent = dados.situacao;
+                statusSpan.style.color = dados.corStatus;
+
+                document.getElementById('resultadoBox').style.display = 'block';
+            } else {
+                alert('Erro ao processar o cálculo no servidor.');
+            }
+        } catch (erro) {
+            alert('Não foi possível conectar ao servidor C#.');
+        }
+    }
+
+    function limparTudo() {
+        notasArray = [];
+        document.getElementById('listaNotasDisplay').innerHTML = '';
+        document.getElementById('resultadoBox').style.display = 'none';
+        document.getElementById('notaInput').value = '';
+    }
+</script>
+
+</body>
+</html>
