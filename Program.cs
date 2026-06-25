@@ -8,6 +8,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // >>> ADICIONE ESTA LINHA AQUI EMBAIXO <<<
+app.UseDefaultFiles();
 app.UseStaticFiles(); 
 
 app.UseCors();

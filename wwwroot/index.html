@@ -74,7 +74,7 @@
 
         // Faz a chamada para o nosso back-end em C# passando o array de notas
         try {
-            const resposta = await fetch('http://localhost:5000/api/calcular', {
+            const resposta = await fetch('http://localhost:5013/api/calcular', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(notasArray)
